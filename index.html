@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESP32 Vacuum Control</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; background-color: #1a1a1a; color: white; margin: 0; }
+        .container { padding: 20px; }
+        h2 { color: #00ffcc; margin-bottom: 30px; }
+        
+        /* Grid for Directional Controls */
+        .d-pad { display: grid; grid-template-columns: 80px 80px 80px; grid-gap: 15px; justify-content: center; margin-bottom: 40px; }
+        .btn { width: 80px; height: 80px; border-radius: 15px; border: none; background: #333; color: white; font-size: 24px; cursor: pointer; transition: 0.2s; box-shadow: 0 4px #000; }
+        .btn:active { transform: translateY(4px); box-shadow: 0 0 #000; background: #00ffcc; color: #000; }
+        .empty { visibility: hidden; }
+
+        /* Toggle Switches Section */
+        .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; max-width: 400px; margin: 0 auto; }
+        .toggle-card { background: #2a2a2a; padding: 15px; border-radius: 12px; width: 150px; border-left: 4px solid #00ffcc; }
+        .toggle-card h4 { margin: 0 0 10px 0; font-size: 14px; text-transform: uppercase; }
+        
+        .switch-btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; }
+        .on { background: #28a745; color: white; margin-bottom: 5px; }
+        .off { background: #dc3545; color: white; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>VACCUM COMMANDER</h2>
+
+    <div class="d-pad">
+        <div class="empty"></div>
+        <button class="btn" onclick="sendCommand('forward')">▲</button>
+        <div class="empty"></div>
+        
+        <button class="btn" onclick="sendCommand('left')">◀</button>
+        <button class="btn" style="background: #444;" onclick="sendCommand('stop')">■</button>
+        <button class="btn" onclick="sendCommand('right')">▶</button>
+        
+        <div class="empty"></div>
+        <button class="btn" onclick="sendCommand('backward')">▼</button>
+        <div class="empty"></div>
+    </div>
+
+    <hr style="border: 0.5px solid #444; width: 80%; margin: 30px auto;">
+
+    <div class="controls">
+        <div class="toggle-card">
+            <h4>System Power</h4>
+            <button class="switch-btn on" onclick="sendCommand('poweron')">ON</button>
+            <button class="switch-btn off" onclick="sendCommand('poweroff')">OFF</button>
+        </div>
+        <div class="toggle-card">
+            <h4>Vacuum Motor</h4>
+            <button class="switch-btn on" onclick="sendCommand('vacon')">ON</button>
+            <button class="switch-btn off" onclick="sendCommand('vacoff')">OFF</button>
+        </div>
+        <div class="toggle-card">
+            <h4>Mop Function</h4>
+            <button class="switch-btn on" onclick="sendCommand('mopon')">ON</button>
+            <button class="switch-btn off" onclick="sendCommand('mopoff')">OFF</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function sendCommand(path) {
+        fetch('/' + path)
+        .then(response => console.log('Command sent: ' + path))
+        .catch(err => console.error('Error:', err));
+    }
+</script>
+
+</body>
+</html>
