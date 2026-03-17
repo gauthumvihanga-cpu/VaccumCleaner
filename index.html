@@ -6,7 +6,7 @@
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; background-color: #1a1a1a; color: white; margin: 0; }
         .container { padding: 20px; }
-        h2 { color: #00ffcc; margin-bottom: 30px; }
+        h2 { color: #00ffcc; margin-bottom: 30px; letter-spacing: 2px; }
         
         /* Grid for Directional Controls */
         .d-pad { display: grid; grid-template-columns: 80px 80px 80px; grid-gap: 15px; justify-content: center; margin-bottom: 40px; }
@@ -15,19 +15,28 @@
         .empty { visibility: hidden; }
 
         /* Toggle Switches Section */
-        .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; max-width: 400px; margin: 0 auto; }
-        .toggle-card { background: #2a2a2a; padding: 15px; border-radius: 12px; width: 150px; border-left: 4px solid #00ffcc; }
-        .toggle-card h4 { margin: 0 0 10px 0; font-size: 14px; text-transform: uppercase; }
+        .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; max-width: 600px; margin: 0 auto; }
+        .toggle-card { background: #2a2a2a; padding: 15px; border-radius: 12px; width: 140px; border-top: 3px solid #444; transition: 0.3s; }
+        .toggle-card h4 { margin: 0 0 15px 0; font-size: 12px; text-transform: uppercase; color: #aaa; }
         
-        .switch-btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; }
-        .on { background: #28a745; color: white; margin-bottom: 5px; }
+        .switch-btn { padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%; transition: 0.3s; opacity: 0.4; filter: grayscale(80%); }
+        
+        /* On/Off Specific Colors */
+        .on { background: #28a745; color: white; margin-bottom: 8px; }
         .off { background: #dc3545; color: white; }
+
+        /* Active State Styles */
+        .switch-btn.active { opacity: 1; filter: grayscale(0%); transform: scale(1.05); }
+        .on.active { box-shadow: 0 0 15px rgba(40, 167, 69, 0.6); border: 1px solid #fff; }
+        .off.active { box-shadow: 0 0 15px rgba(220, 53, 69, 0.6); border: 1px solid #fff; }
+
+        hr { border: 0.5px solid #333; width: 80%; margin: 30px auto; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h2>VACCUM COMMANDER</h2>
+    <h2>VACUUM COMMANDER</h2>
 
     <div class="d-pad">
         <div class="empty"></div>
@@ -43,28 +52,42 @@
         <div class="empty"></div>
     </div>
 
-    <hr style="border: 0.5px solid #444; width: 80%; margin: 30px auto;">
+    <hr>
 
     <div class="controls">
-        <div class="toggle-card">
+        <div class="toggle-card" id="card-power">
             <h4>System Power</h4>
-            <button class="switch-btn on" onclick="sendCommand('poweron')">ON</button>
-            <button class="switch-btn off" onclick="sendCommand('poweroff')">OFF</button>
+            <button class="switch-btn on" id="btn-poweron" onclick="toggleState('power', 'on', 'poweron')">ON</button>
+            <button class="switch-btn off active" id="btn-poweroff" onclick="toggleState('power', 'off', 'poweroff')">OFF</button>
         </div>
-        <div class="toggle-card">
+
+        <div class="toggle-card" id="card-vac">
             <h4>Vacuum Motor</h4>
-            <button class="switch-btn on" onclick="sendCommand('vacon')">ON</button>
-            <button class="switch-btn off" onclick="sendCommand('vacoff')">OFF</button>
+            <button class="switch-btn on" id="btn-vacon" onclick="toggleState('vac', 'on', 'vacon')">ON</button>
+            <button class="switch-btn off active" id="btn-vacoff" onclick="toggleState('vac', 'off', 'vacoff')">OFF</button>
         </div>
-        <div class="toggle-card">
+
+        <div class="toggle-card" id="card-mop">
             <h4>Mop Function</h4>
-            <button class="switch-btn on" onclick="sendCommand('mopon')">ON</button>
-            <button class="switch-btn off" onclick="sendCommand('mopoff')">OFF</button>
+            <button class="switch-btn on" id="btn-mopon" onclick="toggleState('mop', 'on', 'mopon')">ON</button>
+            <button class="switch-btn off active" id="btn-mopoff" onclick="toggleState('mop', 'off', 'mopoff')">OFF</button>
         </div>
     </div>
 </div>
 
 <script>
+    function toggleState(group, state, path) {
+        // Remove 'active' class from both buttons in the group
+        document.getElementById('btn-' + group + 'on').classList.remove('active');
+        document.getElementById('btn-' + group + 'off').classList.remove('active');
+
+        // Add 'active' class to the clicked button
+        document.getElementById('btn-' + group + state).classList.add('active');
+
+        // Send the actual command to ESP32
+        sendCommand(path);
+    }
+
     function sendCommand(path) {
         fetch('/' + path)
         .then(response => console.log('Command sent: ' + path))
